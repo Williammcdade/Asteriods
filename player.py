@@ -1,7 +1,7 @@
 from turtle import forward
 
 from shot import Shot
-from constants import PLAYER_RADIUS, LINE_WIDTH, PLAYER_SHOOT_SPEED, PLAYER_SPEED, PLAYER_TURN_SPEED, PLAYER_SH0OT_SPEED
+from constants import PLAYER_RADIUS, LINE_WIDTH, PLAYER_SHOOT_COOLDOWN_SECONDS, PLAYER_SHOOT_SPEED, PLAYER_SPEED, PLAYER_TURN_SPEED, PLAYER_SHOOT_SPEED
 from circleshape import CircleShape
 import pygame
 
@@ -9,6 +9,7 @@ class Player(CircleShape):
     def __init__(self, x, y):
         super().__init__(x, y, PLAYER_RADIUS)
         self.rotation = 0
+        self.shoot_cooldown = 0
 
     def triangle(self):
         forward = pygame.Vector2(0, 1).rotate(self.rotation)
@@ -27,7 +28,7 @@ class Player(CircleShape):
 
     def update(self, dt):
         keys = pygame.key.get_pressed()
-
+        self.shoot_cooldown -= dt
         if keys[pygame.K_a]:
             self.rotate(-dt)
         if keys[pygame.K_d]:
@@ -37,7 +38,7 @@ class Player(CircleShape):
         if keys[pygame.K_s]:
             self.move(-dt)
         if keys[pygame.K_SPACE]:
-            shot = self.shoot()
+            self.shoot()
          
     
     
@@ -46,7 +47,11 @@ class Player(CircleShape):
         self.position += forward * dt * PLAYER_SPEED
 
     def shoot(self):
+        if self.shoot_cooldown > 0:
+            return
+        
+        self.shoot_cooldown = PLAYER_SHOOT_COOLDOWN_SECONDS
         vector = pygame.Vector2(0, 1).rotate(self.rotation)
         velocity = vector * PLAYER_SHOOT_SPEED
-        return Shot(self.position, velocity)
-    
+        Shot(self.position, velocity)
+        
